@@ -12,6 +12,13 @@ import { readFile } from "node:fs/promises";
 const ENDPOINT = "events";
 const dryRun = process.argv.includes("--dry-run");
 
+// リポジトリ直下に .env があれば読む。dotenvx などで先に渡された値は上書きしない
+try {
+  process.loadEnvFile(new URL("../.env", import.meta.url));
+} catch (err) {
+  if (err.code !== "ENOENT") throw err;
+}
+
 function contentId(vol) {
   return `vol${String(vol).padStart(2, "0")}`;
 }

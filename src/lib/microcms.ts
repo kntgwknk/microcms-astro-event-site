@@ -9,12 +9,23 @@ const ENDPOINT = "events";
 // npm script はリポジトリの直下で動くため、そこから引く
 const FIXTURE_PATH = join(process.cwd(), "tests", "fixtures", "events.json");
 
+/**
+ * 環境変数を読む。dotenvx や Cloudflare Pages が渡す値は process.env に、
+ * リポジトリ直下の .env に書いた値は Astro が import.meta.env に入れるので、両方を見る
+ */
+function readEnv(name: string): string | undefined {
+  const fromProcess = process.env[name];
+  if (fromProcess) return fromProcess;
+  const fromAstro = (import.meta.env as Record<string, unknown> | undefined)?.[name];
+  return typeof fromAstro === "string" && fromAstro !== "" ? fromAstro : undefined;
+}
+
 function useFixture(): boolean {
-  return process.env.MICROCMS_USE_FIXTURE === "1";
+  return readEnv("MICROCMS_USE_FIXTURE") === "1";
 }
 
 function requireEnv(name: string): string {
-  const value = process.env[name];
+  const value = readEnv(name);
   if (!value) {
     // 黙って空のサイトを作らないよう、ビルドを止める
     throw new Error(
