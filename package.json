@@ -1,0 +1,27 @@
+{
+  "name": "microcms-astro-event-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "microCMS と Astro で作るイベント告知サイトのデモ",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:fixture": "node scripts/with-fixture.mjs astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "seed": "node scripts/seed-events.mjs",
+    "seed:dry": "node scripts/seed-events.mjs --dry-run"
+  },
+  "dependencies": {
+    "astro": "^7.4.12",
+    "microcms-js-sdk": "^3.6.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,42 @@
+---
+import { formatHeldAt, imageSrcset, imageUrl, statusOf, volLabel } from "../lib/event";
+import type { EventContent } from "../lib/types";
+
+interface Props {
+  event: EventContent;
+  now: Date;
+}
+
+const { event, now } = Astro.props;
+const status = statusOf(event, now);
+---
+
+<article class="event-card">
+  {
+    event.mainImage && (
+      <img
+        class="event-card__image"
+        src={imageUrl(event.mainImage, 640)}
+        srcset={imageSrcset(event.mainImage, [320, 640, 960])}
+        sizes="(max-width: 640px) 100vw, 320px"
+        width={event.mainImage.width}
+        height={event.mainImage.height}
+        alt={event.mainImage.alt ?? ""}
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
+  <div class="event-card__body">
+    <p class="event-card__meta">
+      <span class="vol">{volLabel(event.vol)}</span>
+      <time datetime={event.heldAt}>{formatHeldAt(event.heldAt)}</time>
+      <span class={`status status--${status}`}>{status}</span>
+    </p>
+    <h3 class="event-card__title">
+      <a href={`/events/${event.id}/`}>{event.title}</a>
+    </h3>
+    {event.venue && <p class="event-card__venue">会場：{event.venue}</p>}
+    <p class="event-card__summary">{event.summary}</p>
+  </div>
+</article>

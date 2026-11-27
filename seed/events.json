@@ -1,0 +1,59 @@
+[
+  {
+    "vol": 0,
+    "title": "砧川AI座談会",
+    "heldAt": "2026-04-04T00:00:00+09:00",
+    "venueNote": "プレイベント",
+    "summary": "AI に興味がある人のためのイベントを開いたら、どのくらい人が集まるかを試したプレイベントです。",
+    "body": "<p>AI に興味がある人のためのイベントを開いたら、どのくらいメンバーが集まるかな？という形で開催しました。</p>",
+    "status": ["開催済み"]
+  },
+  {
+    "vol": 1,
+    "title": "AIの最新動向と Claude Code 入門",
+    "heldAt": "2026-05-16T00:00:00+09:00",
+    "venue": "ヒロロ3F 多世代交流室D",
+    "summary": "直近の AI のニュースの解説と、ChatGPT・Gemini・Claude の違い、Claude Code でサイトを作る実践を行いました。",
+    "body": "<ul><li>直近の AI に関するニュースを解説</li><li>ChatGPT、Gemini、Claude の挙動の違い</li><li>Claude Code を使用したサイト作成の実践</li></ul>",
+    "status": ["開催済み"]
+  },
+  {
+    "vol": 2,
+    "title": "事務×AIで業務改善を実験しよう",
+    "heldAt": "2026-06-14T00:00:00+09:00",
+    "venue": "弘前市民会館 第1小会議室",
+    "venueNote": "オンライン参加あり",
+    "summary": "AI のニュースの解説に続けて、事務の仕事で使える AI の活用事例を紹介し、参加者の質問に答えました。",
+    "body": "<ul><li>vol.1 に引き続き直近の AI に関するニュースの解説を実施</li><li>事務で使用できる AI 活用の事例の解説</li><li>参加者からの質問に回答</li></ul>",
+    "status": ["開催済み"]
+  },
+  {
+    "vol": 3,
+    "title": "Claude Code 徹底解説",
+    "heldAt": "2026-08-22T00:00:00+09:00",
+    "venue": "HLS 弘前（弘前市土手町）",
+    "summary": "Claude Code の仕組みの解説と、参加者のノートパソコンでのセットアップを行いました。初の有料開催で 15 名が参加しました。",
+    "body": "<p>「Claude Code」についての徹底解説として、前半では Claude、Claude Code、Claude Cowork の違い、作業フォルダの考え方、rules や skills の仕組みの解説を行い、後半では Claude Code のセットアップ手順を参加者のノートパソコンで実際に進めてもらいました。参加者からのライトニングトークも 4 名に登壇いただき、終了後は懇親会で交流を行いました。</p><p>初の有料開催となりましたが、15 名の方にご参加いただき、開催後の匿名アンケートでは 83% の方が満足度 5 段階中「4 以上」（「とても満足」は 67%）となり、好評のうちに終了となりました。</p>",
+    "status": ["開催済み"]
+  },
+  {
+    "vol": 4,
+    "title": "これAIでどーやるの？？雑談会",
+    "heldAt": "2026-11-10T00:00:00+09:00",
+    "venue": "オンライン（Google Meet）",
+    "summary": "「これAIでどーやるの？？」をテーマに、さまざまな仕事の参加者の質問にみんなで答えたオンラインの雑談会です。",
+    "body": "<p>「これAIでどーやるの？？」をテーマに、Google Meet で約 1 時間 45 分の雑談会を開きました。エンジニア、広告の運用、Web デザイン、事務代行と SNS 運用、医療と教育、創作活動など、さまざまな仕事の方が集まり、主催者の LT「コンピューターの歴史で考える AI の使い方」のあと、オンラインの付箋ボードに書いてもらった質問にみんなで答えていきました。</p><p>「Claude Code は Excel の代わりになるか」「AI を秘書の代わりに使うには」「どこまで任せ、どう安全に使うか」「使い始めたばかりの人は何から始めるか」といった話題で盛り上がりました。</p>",
+    "status": ["開催済み"],
+    "slidesUrl": "https://www.nekohandou.com/ai-zatsudan/docs/vol04-furikaeri.pdf"
+  },
+  {
+    "vol": 5,
+    "title": "Claude Code 徹底実演！",
+    "heldAt": "2026-11-14T00:00:00+09:00",
+    "venue": "弘前れんが倉庫美術館 スタジオB",
+    "summary": "Claude for Microsoft 365・Google Workspace と、Claude Code・Claude Design を使った仕事の流れを実演しました。",
+    "body": "<p>前半は Claude for Microsoft 365・Claude for Google Workspace を使い、アンケートの自由記述の集計、告知文の手直し、売上表からの報告スライドづくり、Word のコメントへの対応を実演しました。後半は Claude Code と Claude Design で、案内文と写真から案内ページを作り、Illustrator のデザインからタブレット版・スマートフォン版の画面を作る流れを実演しました。</p><p>ゲストのライトニングトークもありました。</p>",
+    "status": ["開催済み"],
+    "slidesUrl": "https://www.nekohandou.com/ai-zatsudan/docs/vol05-furikaeri.pdf"
+  }
+]

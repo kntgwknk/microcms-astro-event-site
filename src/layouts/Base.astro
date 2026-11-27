@@ -1,0 +1,38 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const siteName = "津軽AI雑談室";
+const fullTitle = title === siteName ? title : `${title}｜${siteName}`;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-name" href="/">{siteName}</a>
+      <p class="site-tagline">弘前の AI の勉強会・交流会</p>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        このサイトは microCMS と Astro で作ったデモです。内容は
+        <a href="https://www.nekohandou.com/ai-zatsudan/">津軽AI雑談室の公式ページ</a>
+        で公開済みの開催情報です。
+      </p>
+    </footer>
+  </body>
+</html>
