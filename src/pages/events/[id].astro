@@ -1,0 +1,110 @@
+---
+import Base from "../../layouts/Base.astro";
+import {
+  entryFormToShow,
+  formatHeldAt,
+  imageSrcset,
+  imageUrl,
+  statusOf,
+  volLabel,
+} from "../../lib/event";
+import { getAllEvents } from "../../lib/microcms";
+import type { EventContent } from "../../lib/types";
+
+export async function getStaticPaths() {
+  const events = await getAllEvents();
+  return events.map((event) => ({ params: { id: event.id }, props: { event } }));
+}
+
+interface Props {
+  event: EventContent;
+}
+
+const { event } = Astro.props;
+const now = new Date();
+const status = statusOf(event, now);
+const formUrl = entryFormToShow(event, now);
+---
+
+<Base title={`${volLabel(event.vol)}「${event.title}」`} description={event.summary}>
+  <article class="event-detail">
+    <p class="event-detail__meta">
+      <span class="vol">{volLabel(event.vol)}</span>
+      <time datetime={event.heldAt}>{formatHeldAt(event.heldAt)}</time>
+      <span class={`status status--${status}`}>{status}</span>
+    </p>
+    <h2 class="event-detail__title">{event.title}</h2>
+    {
+      (event.venue || event.venueNote) && (
+        <p class="event-detail__venue">
+          {event.venue && <>会場：{event.venue}</>}
+          {event.venueNote && <span class="note">※{event.venueNote}</span>}
+        </p>
+      )
+    }
+
+    {
+      event.mainImage && (
+        <img
+          class="event-detail__image"
+          src={imageUrl(event.mainImage, 960)}
+          srcset={imageSrcset(event.mainImage, [480, 960, 1440])}
+          sizes="(max-width: 960px) 100vw, 960px"
+          width={event.mainImage.width}
+          height={event.mainImage.height}
+          alt={event.mainImage.alt ?? ""}
+        />
+      )
+    }
+
+    {/* 本文は入稿者だけが書けるリッチエディタの HTML なので、そのまま描く */}
+    {event.body ? <div class="event-detail__body" set:html={event.body} /> : <p>{event.summary}</p>}
+
+    {
+      event.slidesUrl && (
+        <p>
+          <a class="button" href={event.slidesUrl}>
+            ふりかえり資料を見る（PDF）
+          </a>
+        </p>
+      )
+    }
+
+    {
+      event.gallery && event.gallery.length > 0 && (
+        <section aria-label="当日の写真">
+          <div class="gallery">
+            {event.gallery.map((image) => (
+              <img
+                src={imageUrl(image, 640)}
+                srcset={imageSrcset(image, [320, 640, 960])}
+                sizes="(max-width: 640px) 100vw, 50vw"
+                width={image.width}
+                height={image.height}
+                alt={image.alt ?? ""}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      formUrl && (
+        <section class="entry" aria-labelledby="entry-heading">
+          <h3 id="entry-heading">参加申込</h3>
+          <iframe
+            src={formUrl}
+            title={`${volLabel(event.vol)} の参加申込フォーム`}
+            loading="lazy"
+            sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
+          />
+        </section>
+      )
+    }
+
+    <p><a href="/">← 開催情報の一覧へ</a></p>
+  </article>
+</Base>

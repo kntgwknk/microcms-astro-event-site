@@ -1,0 +1,38 @@
+---
+import EventCard from "../components/EventCard.astro";
+import Base from "../layouts/Base.astro";
+import { splitEvents } from "../lib/event";
+import { getAllEvents } from "../lib/microcms";
+
+// 「これから」と「これまで」の境目はビルドした日で決まる。
+// 開催日を過ぎても入稿がなければ再ビルドされないので、日に 1 回のビルドを別に走らせる
+const now = new Date();
+const { upcoming, past } = splitEvents(await getAllEvents(), now);
+---
+
+<Base
+  title="津軽AI雑談室"
+  description="弘前で開いている AI の勉強会・交流会、津軽AI雑談室の開催情報です。"
+>
+  <section aria-labelledby="next-heading">
+    <h2 id="next-heading">次の開催情報</h2>
+    {
+      upcoming.length > 0 ? (
+        <div class="event-list">
+          {upcoming.map((event) => (
+            <EventCard event={event} now={now} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">次の開催は決まり次第お知らせします。</p>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="past-heading">
+    <h2 id="past-heading">これまでの開催情報</h2>
+    <div class="event-list">
+      {past.map((event) => <EventCard event={event} now={now} />)}
+    </div>
+  </section>
+</Base>

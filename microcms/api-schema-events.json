@@ -1,0 +1,29 @@
+{
+  "apiFields": [
+    { "fieldId": "vol", "name": "回数", "kind": "number", "required": true, "description": "0 はプレイベント。コンテンツ ID は vol05 の形にする" },
+    { "fieldId": "title", "name": "タイトル", "kind": "text", "required": true },
+    { "fieldId": "heldAt", "name": "開催日時", "kind": "date", "required": true },
+    { "fieldId": "venue", "name": "会場", "kind": "text", "required": false },
+    { "fieldId": "venueNote", "name": "会場の補足", "kind": "text", "required": false, "description": "オンライン参加あり、プレイベント など" },
+    { "fieldId": "summary", "name": "一覧用の紹介", "kind": "textArea", "required": true, "description": "120 字程度" },
+    { "fieldId": "body", "name": "本文", "kind": "richEditorV2", "required": false },
+    { "fieldId": "mainImage", "name": "メイン画像", "kind": "media", "required": false },
+    { "fieldId": "gallery", "name": "当日の写真", "kind": "mediaList", "required": false },
+    {
+      "fieldId": "status",
+      "name": "申込みの状態",
+      "kind": "select",
+      "required": false,
+      "multipleSelect": false,
+      "selectItems": [
+        { "id": "stPrep0001", "value": "準備中" },
+        { "id": "stOpen0002", "value": "受付中" },
+        { "id": "stClose003", "value": "受付終了" },
+        { "id": "stDone0004", "value": "開催済み" }
+      ]
+    },
+    { "fieldId": "entryFormUrl", "name": "申込みフォームの URL", "kind": "text", "required": false, "description": "https://script.google.com/ の URL だけが埋め込まれる" },
+    { "fieldId": "slidesUrl", "name": "ふりかえり資料の URL", "kind": "text", "required": false }
+  ],
+  "customFields": []
+}

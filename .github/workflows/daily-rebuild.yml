@@ -1,0 +1,26 @@
+name: daily-rebuild
+
+# 「これから」と「これまで」の境目はビルドした日で決まる。入稿がなくても日付が進めば
+# 表示が変わるので、日本時間の毎朝 5 時に Cloudflare Pages のビルドを呼ぶ。
+# 呼び先の Deploy Hook の URL は、リポジトリの secrets に CLOUDFLARE_DEPLOY_HOOK_URL として登録する
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cloudflare Pages の Deploy Hook を呼ぶ
+        env:
+          HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "::error::CLOUDFLARE_DEPLOY_HOOK_URL が登録されていません"
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK_URL" > /dev/null
+          echo "ビルドを依頼しました"

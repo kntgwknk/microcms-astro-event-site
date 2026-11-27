@@ -1,0 +1,17 @@
+# 依存とビルド成果物
+node_modules/
+dist/
+.astro/
+
+# 秘密の値（.env.example だけを追跡する）
+.env
+.env.*
+!.env.example
+.env.keys
+
+# エディタ・OS
+.vscode/
+.idea/
+.DS_Store
+desktop.ini
+*.log
