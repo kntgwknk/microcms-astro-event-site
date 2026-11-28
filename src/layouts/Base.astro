@@ -4,9 +4,11 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description: string;
+  /** 詳細ページでは紹介文のパネルとロボットを出さない */
+  compact?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, compact = false } = Astro.props;
 const siteName = "津軽AI雑談室";
 const fullTitle = title === siteName ? title : `${title}｜${siteName}`;
 ---
@@ -18,21 +20,55 @@ const fullTitle = title === siteName ? title : `${title}｜${siteName}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap"
+    />
   </head>
   <body>
-    <header class="site-header">
-      <a class="site-name" href="/">{siteName}</a>
-      <p class="site-tagline">弘前の AI の勉強会・交流会</p>
-    </header>
-    <main>
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <p>
-        このサイトは microCMS と Astro で作ったデモです。内容は
-        <a href="https://www.nekohandou.com/ai-zatsudan/">津軽AI雑談室の公式ページ</a>
-        で公開済みの開催情報です。
-      </p>
-    </footer>
+    <div class="page">
+      <header class:list={["site-header", { "is-compact": compact }]}>
+        <h1 class="site-title">
+          <a href="/">
+            <img src="/images/title.png" width="1530" height="294" alt={siteName} />
+          </a>
+        </h1>
+        {
+          !compact && (
+            <div class="intro">
+              <p>
+                弘前で開催されているAIの勉強会・交流会です。初心者向けのやさしい勉強会から、Claude Code
+                等をがっつり解説するマニアック目のイベントまで、いろいろ開催しています。
+              </p>
+              <p>AIに興味のある人同士で、おもしろ楽しい津軽にしてまいりましょう！お気楽・お気軽にご参加下さい。</p>
+              <div class="charas">
+                <img class="chara-left" src="/images/chara-red.png" width="528" height="627" alt="アカイーノ" />
+                <img class="chara-right" src="/images/chara-blue.png" width="525" height="627" alt="アオイーノ" />
+              </div>
+            </div>
+          )
+        }
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <div class="footer-charas" aria-hidden="true">
+          <img src="/images/chara-red.png" width="528" height="627" alt="" />
+          <img src="/images/chara-blue.png" width="525" height="627" alt="" />
+        </div>
+        <p>2026　ねこはん堂　津軽AI雑談室</p>
+        <p class="demo-note">
+          このサイトは microCMS と Astro で作ったデモです。内容は
+          <a href="https://www.nekohandou.com/ai-zatsudan/" target="_blank" rel="noopener noreferrer">
+            津軽AI雑談室の公式ページ
+          </a>
+          で公開済みの開催情報です。
+        </p>
+      </footer>
+    </div>
   </body>
 </html>

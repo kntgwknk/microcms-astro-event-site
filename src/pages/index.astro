@@ -14,8 +14,10 @@ const { upcoming, past } = splitEvents(await getAllEvents(), now);
   title="津軽AI雑談室"
   description="弘前で開いている AI の勉強会・交流会、津軽AI雑談室の開催情報です。"
 >
-  <section aria-labelledby="next-heading">
-    <h2 id="next-heading">次の開催情報</h2>
+  <section class="section" aria-labelledby="next-heading">
+    <h2 class="section-title" id="next-heading">
+      <img src="/images/h-next.png" width="750" height="168" alt="次の開催情報" />
+    </h2>
     {
       upcoming.length > 0 ? (
         <div class="event-list">
@@ -24,13 +26,15 @@ const { upcoming, past } = splitEvents(await getAllEvents(), now);
           ))}
         </div>
       ) : (
-        <p class="empty">次の開催は決まり次第お知らせします。</p>
+        <p class="lead-strong empty">次の開催は決まり次第お知らせします。</p>
       )
     }
   </section>
 
-  <section aria-labelledby="past-heading">
-    <h2 id="past-heading">これまでの開催情報</h2>
+  <section class="section" aria-labelledby="past-heading">
+    <h2 class="section-title" id="past-heading">
+      <img src="/images/h-past.png" width="1080" height="171" alt="これまでの開催情報" />
+    </h2>
     <div class="event-list">
       {past.map((event) => <EventCard event={event} now={now} />)}
     </div>

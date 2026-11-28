@@ -27,6 +27,8 @@ export interface EventContent {
   /** 詳細ページの本文（リッチエディタの HTML） */
   body?: string;
   mainImage?: MicroCMSImage;
+  /** 告知のチラシ。縦長なので当日の写真とは別に置く */
+  flyer?: MicroCMSImage;
   gallery?: MicroCMSImage[];
   status?: EntryStatus[];
   /** 申込みフォームの URL。受付中のときだけ埋め込む */

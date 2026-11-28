@@ -9,34 +9,45 @@ interface Props {
 
 const { event, now } = Astro.props;
 const status = statusOf(event, now);
+const nameId = `${event.id}-name`;
 ---
 
-<article class="event-card">
-  {
-    event.mainImage && (
-      <img
-        class="event-card__image"
-        src={imageUrl(event.mainImage, 640)}
-        srcset={imageSrcset(event.mainImage, [320, 640, 960])}
-        sizes="(max-width: 640px) 100vw, 320px"
-        width={event.mainImage.width}
-        height={event.mainImage.height}
-        alt={event.mainImage.alt ?? ""}
-        loading="lazy"
-        decoding="async"
-      />
-    )
-  }
-  <div class="event-card__body">
-    <p class="event-card__meta">
-      <span class="vol">{volLabel(event.vol)}</span>
-      <time datetime={event.heldAt}>{formatHeldAt(event.heldAt)}</time>
-      <span class={`status status--${status}`}>{status}</span>
-    </p>
-    <h3 class="event-card__title">
-      <a href={`/events/${event.id}/`}>{event.title}</a>
-    </h3>
-    {event.venue && <p class="event-card__venue">会場：{event.venue}</p>}
-    <p class="event-card__summary">{event.summary}</p>
+<article class:list={["event", { "is-pre": event.vol === 0 }]} aria-labelledby={nameId}>
+  <p class="event-tab">{volLabel(event.vol)}</p>
+  <div class="event-card">
+    <div class="event-main">
+      <p class="event-date">
+        <time datetime={event.heldAt}>{formatHeldAt(event.heldAt)}</time>
+        <span class={`status status--${status}`}>{status}</span>
+      </p>
+      <h3 class="event-name" id={nameId}>
+        <a href={`/events/${event.id}/`}>{event.title}</a>
+      </h3>
+      {
+        (event.venue || event.venueNote) && (
+          <p class="event-venue">
+            {event.venue}
+            {event.venueNote && <span class="note">※{event.venueNote}</span>}
+          </p>
+        )
+      }
+      <p class="event-text">{event.summary}</p>
+    </div>
+    {
+      event.mainImage && (
+        <div class="event-photo">
+          <img
+            src={imageUrl(event.mainImage, 640)}
+            srcset={imageSrcset(event.mainImage, [320, 640, 960])}
+            sizes="(max-width: 767px) 100vw, 560px"
+            width={event.mainImage.width}
+            height={event.mainImage.height}
+            alt={event.mainImage.alt ?? ""}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      )
+    }
   </div>
 </article>
