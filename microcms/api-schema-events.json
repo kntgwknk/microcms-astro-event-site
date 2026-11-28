@@ -8,6 +8,7 @@
     { "fieldId": "summary", "name": "一覧用の紹介", "kind": "textArea", "required": true, "description": "120 字程度" },
     { "fieldId": "body", "name": "本文", "kind": "richEditorV2", "required": false },
     { "fieldId": "mainImage", "name": "メイン画像", "kind": "media", "required": false },
+    { "fieldId": "flyer", "name": "チラシ", "kind": "media", "required": false, "description": "登壇者の名前が写っていないものだけを入れる" },
     { "fieldId": "gallery", "name": "当日の写真", "kind": "mediaList", "required": false },
     {
       "fieldId": "status",

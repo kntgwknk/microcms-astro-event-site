@@ -1,168 +1,346 @@
+/*
+  津軽AI雑談室の公式ページの意匠に合わせる。
+  太いゴシック体、黒の太枠、クリーム色のパネル、赤と青のロボットで組み、角はすべて四角にする。
+  画面幅は 767px まで・768〜1199px・1200px 以上の 3 段階で切り替える。
+*/
 :root {
-  --bg: #fbfaf7;
-  --surface: #ffffff;
-  --text: #22252b;
-  --muted: #5d6470;
-  --line: #e3e0d8;
-  --accent: #b3261e;
-  --accent-text: #ffffff;
-  --link: #1f5fbf;
-  --space: 16px;
+  --c-outer: #ffe9cc;
+  --c-page: #ffffff;
+  --c-panel: #fff6eb;
+  --c-ink: #111111;
+  --c-ink-sub: #444444;
+  --c-muted: #767676;
+  --c-focus: #2f93ab;
+  --c-link-hover: #555555;
+  --c-flyer-border: #dddddd;
+  --border-title: 6px;
+  --border-card: 1.5px;
+  --border-control: 3px;
+  --pad: 16px;
+  --section-gap: 56px;
+  --tap: 44px;
   color-scheme: light;
-  font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
-  line-height: 1.75;
-  color: var(--text);
-  background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15171b;
-    --surface: #1d2026;
-    --text: #e6e8ec;
-    --muted: #a3aab5;
-    --line: #333842;
-    --accent: #ff8a80;
-    --accent-text: #15171b;
-    --link: #8ab4ff;
-    color-scheme: dark;
-  }
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-}
-
-a {
-  color: var(--link);
+  background: var(--c-page);
+  color: var(--c-ink);
+  font-family: "LINE Seed JP", sans-serif;
+  font-size: 14px;
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
 }
 
 img {
+  display: block;
   max-width: 100%;
   height: auto;
 }
 
-.site-header,
-main,
-.site-footer {
-  max-width: 960px;
+a {
+  color: inherit;
+}
+
+a:hover {
+  color: var(--c-link-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+iframe:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.page {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: var(--space);
+  padding: 12px var(--pad) 0;
+  background: var(--c-page);
+}
+
+/* ===== ヘッダー ===== */
+.site-title {
+  margin: 0;
+  border: var(--border-title) solid var(--c-ink);
+  padding: 10px 12px;
+}
+
+.site-title a {
+  display: block;
+}
+
+.site-title img {
+  width: 78%;
 }
 
 .site-header {
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 93px;
 }
 
-.site-name {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text);
-  text-decoration: none;
+.site-header.is-compact {
+  padding-bottom: 0;
 }
 
-.site-tagline {
+.intro {
+  position: relative;
+  margin: 24px 0 0;
+  padding: 24px 20px 40px;
+  background: var(--c-panel);
+}
+
+.intro p {
   margin: 0;
-  color: var(--muted);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.65;
 }
 
-h2 {
-  margin-top: calc(var(--space) * 2);
-  font-size: 1.3rem;
+.intro p + p {
+  margin-top: 1.4em;
 }
 
+/* ロボットはパネルの下端に 21px 重ね、5 秒に 1 回跳ねる。青は少し遅れて反対向きに傾く */
+.charas {
+  position: absolute;
+  top: calc(100% - 21px);
+  left: -6px;
+  right: -10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.charas img {
+  width: 96px;
+  transform-origin: 50% 100%;
+  animation: hero-hop 5s ease-in-out 1.5s infinite;
+  --tilt: -5deg;
+}
+
+.charas .chara-right {
+  animation-delay: 1.85s;
+  --tilt: 5deg;
+}
+
+@keyframes hero-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  1.8% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  6% {
+    transform: translateY(-12%) scale(0.97, 1.03) rotate(var(--tilt));
+  }
+  10.2% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  13.2% {
+    transform: translateY(0) scale(1, 1);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes chara-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  3% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  9% {
+    transform: translateY(-12%) scale(0.97, 1.03) rotate(-5deg);
+  }
+  15% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  21% {
+    transform: translateY(-12%) scale(0.97, 1.03) rotate(5deg);
+  }
+  27% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  31.5% {
+    transform: translateY(0) scale(1, 1);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+/* ===== セクション ===== */
+.section {
+  margin-top: var(--section-gap);
+}
+
+.section-title {
+  margin: 0 0 20px;
+  padding: 0 0 6px 8px;
+  border-bottom: var(--border-title) solid var(--c-ink);
+}
+
+.section-title img {
+  height: 38.4px;
+  width: auto;
+}
+
+.lead-strong {
+  margin: 0 0 0 1em;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+/* ===== 開催回の一覧 ===== */
 .event-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space);
+  gap: 36px;
+}
+
+.event-tab {
+  display: inline-block;
+  margin: 0;
+  padding: 0 14px;
+  background: var(--c-ink);
+  color: var(--c-page);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 30px;
+  letter-spacing: 0.04em;
 }
 
 .event-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: var(--border-card) solid var(--c-ink);
+  padding: 16px 14px;
 }
 
-.event-card__image {
-  display: block;
+.event.is-pre .event-tab {
+  background: var(--c-muted);
+}
+
+.event.is-pre .event-card {
+  border-color: var(--c-muted);
+}
+
+.event-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.status {
+  padding: 0 8px;
+  border: var(--border-card) solid var(--c-ink);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.status--受付中 {
+  background: var(--c-ink);
+  color: var(--c-page);
+}
+
+.status--開催済み,
+.status--受付終了 {
+  border-color: var(--c-muted);
+  color: var(--c-muted);
+}
+
+.event-name {
+  margin: 0.2em 0 0;
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.event-name a {
+  text-decoration: none;
+}
+
+.event-name a:hover {
+  text-decoration: underline;
+}
+
+.event-venue {
+  margin: 0.3em 0 0;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.event-venue .note {
+  margin-left: 0.5em;
+  font-weight: 400;
+}
+
+.event-text {
+  margin: 1.1em 0 0;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.event-photo img {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
-.event-card__body {
-  padding: var(--space);
-}
-
-.event-card__meta,
-.event-detail__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.vol {
-  font-weight: 700;
-  color: var(--text);
-}
-
-.status {
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  font-size: 0.8rem;
-}
-
-.status--受付中 {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-.event-card__title {
-  margin: 8px 0;
-  font-size: 1.1rem;
-}
-
-.event-card__venue,
-.event-detail__venue {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.note {
-  margin-left: 8px;
-}
-
 .empty {
-  color: var(--muted);
+  margin: 0;
 }
 
-.event-detail__title {
-  margin: 8px 0;
-  font-size: 1.6rem;
+/* ===== 開催回の詳細 ===== */
+.event-detail .event-card {
+  gap: 20px;
 }
 
-.event-detail__image {
-  display: block;
-  margin: var(--space) 0;
+.event-detail__body {
+  font-size: 14px;
 }
 
-.button {
-  display: inline-block;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  text-decoration: none;
+.event-detail__body > :first-child {
+  margin-top: 0;
+}
+
+.event-media {
+  display: grid;
+  gap: 16px;
+}
+
+.event-media .event-photo {
+  width: 100%;
+}
+
+.event-flyer {
+  justify-self: center;
+  width: 70%;
+}
+
+.event-flyer img {
+  border: 1px solid var(--c-flyer-border);
+}
+
+.box-title {
+  margin: 0 0 0.4em;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.4;
 }
 
 .gallery {
@@ -171,15 +349,275 @@ h2 {
   gap: 8px;
 }
 
+.gallery img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* 黒枠のボタン。ポインターを載せると地をクリーム色にする */
+.button {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 300px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 2px solid var(--c-ink);
+  background: var(--c-page);
+  color: var(--c-ink);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--c-panel);
+  color: var(--c-ink);
+}
+
 .entry iframe {
   width: 100%;
   min-height: 900px;
-  border: 1px solid var(--line);
+  border: var(--border-card) solid var(--c-ink);
 }
 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-top: 24px;
+  font-weight: 800;
+}
+
+/* ===== フッター ===== */
 .site-footer {
-  margin-top: calc(var(--space) * 2);
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.85rem;
+  margin-top: 65px;
+  padding-bottom: 60px;
+  text-align: center;
+  color: var(--c-muted);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer p + p {
+  margin-top: 0.6em;
+}
+
+.site-footer .demo-note {
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.site-footer a {
+  color: var(--c-muted);
+}
+
+.footer-charas {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.footer-charas img {
+  width: 40px;
+  transform-origin: 50% 100%;
+  animation: chara-hop 4s ease-in-out 1.5s infinite;
+}
+
+.footer-charas img + img {
+  animation-delay: 1.85s;
+}
+
+/* ===== 768px 以上 ===== */
+@media (min-width: 768px) {
+  :root {
+    --section-gap: 72px;
+  }
+
+  .page {
+    padding: 24px 40px 0;
+  }
+
+  .site-title {
+    border-width: 7px;
+  }
+
+  .site-header {
+    padding-bottom: 0;
+  }
+
+  .intro {
+    margin: 32px 60px 0;
+    padding: 40px 48px 48px;
+  }
+
+  .intro p {
+    font-size: 18px;
+    line-height: 1.75;
+  }
+
+  .charas {
+    position: static;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 24px;
+  }
+
+  .charas img {
+    width: 120px;
+  }
+
+  .section-title {
+    border-bottom-width: 7px;
+  }
+
+  .section-title img {
+    height: 48px;
+  }
+
+  .lead-strong {
+    font-size: 20px;
+  }
+
+  .event-list {
+    gap: 48px;
+  }
+
+  .event-tab {
+    font-size: 18px;
+    line-height: 38px;
+  }
+
+  .event-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+    border-width: 2px;
+    padding: 24px;
+  }
+
+  .event-card > .event-main {
+    grid-column: 1;
+  }
+
+  .event-card > .event-photo {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .event-date {
+    font-size: 18px;
+  }
+
+  .event-name {
+    font-size: 24px;
+  }
+
+  .event-venue {
+    font-size: 15px;
+  }
+
+  .event-text {
+    margin-top: 1em;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  .event-detail .event-card {
+    display: flex;
+  }
+
+  .event-detail__body {
+    font-size: 16px;
+  }
+
+  .event-media {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .event-flyer {
+    width: 100%;
+  }
+
+  .box-title {
+    font-size: 22px;
+  }
+
+  .entry iframe {
+    border-width: 2px;
+  }
+
+  .site-footer {
+    margin-top: 96px;
+    font-size: 15px;
+  }
+}
+
+/* ===== 1200px 以上: 中央 1200px のページの外側を塗る ===== */
+@media (min-width: 1200px) {
+  body {
+    background: var(--c-outer);
+  }
+
+  .page {
+    padding: 20px 40px 0;
+  }
+
+  .site-title {
+    border-width: 8px;
+  }
+
+  .intro p {
+    font-size: 24px;
+    line-height: 1.75;
+    letter-spacing: -0.02em;
+  }
+
+  .section-title {
+    border-bottom-width: 8px;
+  }
+
+  .section-title img {
+    height: 56px;
+  }
+
+  .event-name {
+    font-size: 30px;
+  }
+
+  .event-date {
+    font-size: 22px;
+  }
+
+  .event-text {
+    font-size: 17px;
+  }
+
+  .event-detail__body {
+    font-size: 18px;
+  }
+
+  .box-title {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .charas img,
+  .footer-charas img {
+    animation: none;
+  }
 }
