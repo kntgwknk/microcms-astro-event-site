@@ -97,3 +97,75 @@ export function imageUrl(image: MicroCMSImage, width: number, format = "webp"): 
 export function imageSrcset(image: MicroCMSImage, widths: number[]): string {
   return widths.map((w) => `${imageUrl(image, w)} ${w}w`).join(", ");
 }
+
+/** 幅と高さの比（横 : 縦）。一覧のカードと OGP で使う */
+export interface AspectRatio {
+  w: number;
+  h: number;
+}
+
+export const CARD_RATIO: AspectRatio = { w: 16, h: 9 };
+
+/** 幅から、比に合う高さ（整数）を求める */
+export function heightFor(width: number, ratio: AspectRatio): number {
+  return Math.round((width * ratio.h) / ratio.w);
+}
+
+/**
+ * 縦横比をそろえて切り抜いた画像の URL を返す。
+ * 画像 API の fit=crop は幅と高さの両方が必要。元の URL に付いているクエリは残す
+ */
+export function imageCropUrl(
+  image: MicroCMSImage,
+  width: number,
+  ratio: AspectRatio,
+  format = "webp",
+): string {
+  const url = new URL(image.url);
+  url.searchParams.set("w", String(width));
+  url.searchParams.set("h", String(heightFor(width, ratio)));
+  url.searchParams.set("fit", "crop");
+  url.searchParams.set("fm", format);
+  return url.toString();
+}
+
+/** 幅を変えて切り抜いた画像の srcset を返す */
+export function imageCropSrcset(image: MicroCMSImage, widths: number[], ratio: AspectRatio): string {
+  return widths.map((w) => `${imageCropUrl(image, w, ratio)} ${w}w`).join(", ");
+}
+
+/**
+ * 読み込み中に背景へ敷く、小さくぼかした画像の URL を返す。
+ * 数十 px の画像を引き伸ばすだけで十分にぼけるので、ぼかしは軽くかける
+ */
+export function imagePlaceholderUrl(image: MicroCMSImage, width = 32): string {
+  const url = new URL(image.url);
+  url.searchParams.set("w", String(width));
+  url.searchParams.set("blur", "10");
+  url.searchParams.set("q", "30");
+  url.searchParams.set("fm", "webp");
+  return url.toString();
+}
+
+/** img の style に入れる、ぼかした背景の指定 */
+export function placeholderStyle(image: MicroCMSImage): string {
+  return `background-image:url("${imagePlaceholderUrl(image)}");background-size:cover;background-position:center`;
+}
+
+/** OGP 画像の大きさ。多くの SNS が推奨する 1.91:1 */
+export const OGP_SIZE = { width: 1200, height: 630 } as const;
+
+/**
+ * OGP 画像の URL を返す。メイン画像を 1200×630 に切り抜く。
+ * 文字は重ねない（画像 API で日本語を重ねられるか公式の文書で確かめられなかったため）。
+ * SNS の取得側が確実に読める JPEG にする。メイン画像が無ければ null
+ */
+export function ogImageUrl(image: MicroCMSImage | undefined): string | null {
+  if (!image) return null;
+  const url = new URL(image.url);
+  url.searchParams.set("w", String(OGP_SIZE.width));
+  url.searchParams.set("h", String(OGP_SIZE.height));
+  url.searchParams.set("fit", "crop");
+  url.searchParams.set("fm", "jpg");
+  return url.toString();
+}

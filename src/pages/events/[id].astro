@@ -5,6 +5,8 @@ import {
   formatHeldAt,
   imageSrcset,
   imageUrl,
+  ogImageUrl,
+  placeholderStyle,
   statusOf,
   volLabel,
 } from "../../lib/event";
@@ -27,7 +29,12 @@ const formUrl = entryFormToShow(event, now);
 const hasMedia = Boolean(event.mainImage || event.flyer);
 ---
 
-<Base title={`${volLabel(event.vol)}「${event.title}」`} description={event.summary} compact>
+<Base
+  title={`${volLabel(event.vol)}「${event.title}」`}
+  description={event.summary}
+  ogImage={ogImageUrl(event.mainImage) ?? undefined}
+  compact
+>
   <article
     class:list={["section", "event", "event-detail", { "is-pre": event.vol === 0 }]}
     aria-labelledby="event-name"
@@ -61,6 +68,7 @@ const hasMedia = Boolean(event.mainImage || event.flyer);
                 sizes="(max-width: 767px) 100vw, 720px"
                 width={event.mainImage.width}
                 height={event.mainImage.height}
+                style={placeholderStyle(event.mainImage)}
                 alt={event.mainImage.alt ?? ""}
               />
             )}
