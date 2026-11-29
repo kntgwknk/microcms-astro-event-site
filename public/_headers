@@ -1,0 +1,5 @@
+# Cloudflare Pages が静的なファイルの応答に付けるヘッダー。
+# デモサイトなので、すべてのページと画像を検索エンジンに載せない。
+# robots.txt で巡回を断ると検索エンジンがこの指示を読めなくなるので、robots.txt は置かない
+/*
+  X-Robots-Tag: noindex, nofollow

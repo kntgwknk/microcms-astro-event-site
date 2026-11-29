@@ -22,6 +22,8 @@ const fullTitle = title === siteName ? title : `${title}｜${siteName}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <!-- デモサイトなので検索エンジンに載せない。同じ指示を Cloudflare Pages の応答ヘッダー（X-Robots-Tag）でも付けている -->
+    <meta name="robots" content="noindex, nofollow" />
     <title>{fullTitle}</title>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
