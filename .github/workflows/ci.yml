@@ -20,5 +20,7 @@ jobs:
       # postinstall などのスクリプトを動かさずに入れる
       - run: npm ci --ignore-scripts
       - run: npm test
+      # 管理画面のスキーマ（microcms/）と src/lib/types.ts の食い違いを止める
+      - run: npm run check:schema
       # microCMS を呼ばず、固定のデータでビルドが通ることを確かめる
       - run: npm run build:fixture
