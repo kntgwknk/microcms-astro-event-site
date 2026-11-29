@@ -2,18 +2,33 @@ name: daily-rebuild
 
 # 「これから」と「これまで」の境目はビルドした日で決まる。入稿がなくても日付が進めば
 # 表示が変わるので、日本時間の毎朝 5 時に Cloudflare Pages のビルドを呼ぶ。
-# 呼び先の Deploy Hook の URL は、リポジトリの secrets に CLOUDFLARE_DEPLOY_HOOK_URL として登録する
+# 呼ぶ前に、開催日時を過ぎた回の状態を CMS 側でも「開催済み」にする。
+# 呼び先の Deploy Hook の URL は、リポジトリの secrets に CLOUDFLARE_DEPLOY_HOOK_URL として登録する。
+# 状態の更新には MICROCMS_SERVICE_DOMAIN と MICROCMS_WRITE_API_KEY（GET と PATCH の権限）を secrets に登録する。
+# どちらかが無ければ、更新は何もせず成功で終わる
 on:
   schedule:
     - cron: "0 20 * * *"
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   trigger:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 開催後の回を開催済みにする
+        env:
+          MICROCMS_SERVICE_DOMAIN: ${{ secrets.MICROCMS_SERVICE_DOMAIN }}
+          MICROCMS_WRITE_API_KEY: ${{ secrets.MICROCMS_WRITE_API_KEY }}
+        run: node scripts/mark-done.mjs
       - name: Cloudflare Pages の Deploy Hook を呼ぶ
         env:
           HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}

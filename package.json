@@ -16,7 +16,9 @@
     "test": "vitest run",
     "check:schema": "node scripts/check-schema.mjs",
     "seed": "node scripts/seed-events.mjs",
-    "seed:dry": "node scripts/seed-events.mjs --dry-run"
+    "seed:dry": "node scripts/seed-events.mjs --dry-run",
+    "mark-done": "node scripts/mark-done.mjs",
+    "mark-done:dry": "node scripts/mark-done.mjs --dry-run"
   },
   "dependencies": {
     "astro": "^7.4.12",
