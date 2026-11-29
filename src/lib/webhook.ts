@@ -83,13 +83,48 @@ function isPublished(snapshot: ContentSnapshot | null | undefined): boolean {
  * 通知の形を読み取れないときは、公開を取りこぼさないよう再ビルドに倒す
  */
 export function needsRebuild(payload: unknown): boolean {
+  return explainRebuild(payload).rebuild;
+}
+
+/** 再ビルドの判定と、その理由。ログに出すので、項目の値は含めず名前だけを持つ */
+export interface RebuildDecision {
+  rebuild: boolean;
+  reason: "no-contents" | "publish-state-changed" | "publish-value-changed" | "unchanged";
+  oldStatus: string[] | null;
+  newStatus: string[] | null;
+  /** 変更前と後で値が違った publishValue の最上位の項目名 */
+  changedKeys: string[];
+}
+
+function changedTopLevelKeys(before: unknown, after: unknown): string[] {
+  const asRecord = (v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+  const a = asRecord(before);
+  const b = asRecord(after);
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].filter((k) => canonical(a[k]) !== canonical(b[k])).sort();
+}
+
+export function explainRebuild(payload: unknown): RebuildDecision {
   const contents = (payload as WebhookPayload | null)?.contents;
   // API の設定やスキーマの変更、API の削除は contents が null で届く
-  if (!contents || typeof contents !== "object") return true;
+  if (!contents || typeof contents !== "object") {
+    return { rebuild: true, reason: "no-contents", oldStatus: null, newStatus: null, changedKeys: [] };
+  }
   const before = contents.old ?? null;
   const after = contents.new ?? null;
-  if (isPublished(before) !== isPublished(after)) return true;
-  return canonical(before?.publishValue ?? null) !== canonical(after?.publishValue ?? null);
+  const oldStatus = Array.isArray(before?.status) ? before.status : null;
+  const newStatus = Array.isArray(after?.status) ? after.status : null;
+  const beforeValue = before?.publishValue ?? null;
+  const afterValue = after?.publishValue ?? null;
+  const changedKeys = changedTopLevelKeys(beforeValue, afterValue);
+  if (isPublished(before) !== isPublished(after)) {
+    return { rebuild: true, reason: "publish-state-changed", oldStatus, newStatus, changedKeys };
+  }
+  if (canonical(beforeValue) !== canonical(afterValue)) {
+    return { rebuild: true, reason: "publish-value-changed", oldStatus, newStatus, changedKeys };
+  }
+  return { rebuild: false, reason: "unchanged", oldStatus, newStatus, changedKeys };
 }
 
 /** Webhook の要求を処理する */
@@ -125,7 +160,16 @@ export async function handleWebhook(
     return textResponse(400, "Bad Request");
   }
 
-  if (!needsRebuild(payload)) return textResponse(200, "Skipped: published content unchanged");
+  const decision = explainRebuild(payload);
+  // 判定の理由を Cloudflare のログに残す。項目の値は出さず、状態と項目名だけにする
+  console.log(
+    JSON.stringify({
+      webhook: "microcms",
+      type: (payload as { type?: unknown } | null)?.type ?? null,
+      ...decision,
+    }),
+  );
+  if (!decision.rebuild) return textResponse(200, "Skipped: published content unchanged");
 
   try {
     const res = await fetchFn(hookUrl, { method: "POST" });
