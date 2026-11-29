@@ -40,20 +40,34 @@ GitHub の `@codex review` が読むのはこの見出し（H2・この英語表
 ### セキュリティ・秘密の値
 
 - microCMS の API キーがブラウザに届く形（`PUBLIC_` で始まる環境変数・クライアントで動く `<script>` からの API 呼び出し）になっていないか
-- サイトのビルドが `MICROCMS_WRITE_API_KEY` を読んでいないか。ビルドに使うのは GET の権限だけのキー（`MICROCMS_API_KEY`）に限る
+- サイトのビルドと `functions/` が `MICROCMS_WRITE_API_KEY` を読んでいないか。ビルドと下書きのプレビューに使うのは GET の権限だけのキー（`MICROCMS_API_KEY`）に限る。書き込みのキーを読んでよいのは `scripts/seed-events.mjs`・`scripts/mark-done.mjs`・`gas/` だけ
+- `functions/` と `src/lib/preview.ts`・`src/lib/webhook.ts` が、API キー・`draftKey`・Webhook のシークレットを、ログ・応答・エラーの文に出していないか
+- Webhook の受け口が、署名（`X-MICROCMS-Signature`）を確かめる前に本文を解釈したり、Deploy Hook を呼んだりしていないか
 - 申込みフォームの iframe は `safeEntryFormUrl` を通した URL だけを埋め込む。この判定を通らない経路で `iframe` の `src` を組んでいないか
+- 会場の地図・サイト設定の告知のように、入稿された URL をリンクにするときは `safeHttpUrl` を通しているか
 
 ### データ損失・不可逆操作
 
-- `scripts/seed-events.mjs` は PUT でコンテンツ ID を指定して作る。既にあるコンテンツを上書き・削除する経路（PATCH・DELETE）を足していないか
+- `scripts/seed-events.mjs` は PUT でコンテンツ ID を指定して作るだけで、既にあるコンテンツを上書き・削除しない
+- `scripts/mark-done.mjs` は、開催日時を過ぎて開催済みでない回だけに、`status` だけを PATCH で送る。本文に `status` 以外の項目を入れたり、対象の絞り込みを外したり、DELETE を足したりしていないか
 
 ### 安全なパターンと例外
 
-- 詳細ページの `set:html={event.body}` は、microCMS の入稿者だけが書けるリッチエディタの HTML を描くためのもので、閲覧者の入力は入らない
+- 詳細ページの `set:html` に渡してよいのは、`src/lib/body.ts` の `prepareBody` を通した本文の HTML だけ。許可したタグ・属性以外は落とし、リンクは http・https・mailto、画像は microCMS の配信元の https だけを通す。入稿された文字列をそのまま `set:html` に渡していないか
+- 下書きのプレビューは、本文のリッチエディタの HTML を除くすべての文字列をエスケープして描く
 - `MICROCMS_USE_FIXTURE=1` のときに固定のデータを読むのは、CI と手元の確認のための意図した動作。この変数が無いときにキーが足りなければ、ビルドを止める
+- サイト設定（`site`）の取得が 404 のときだけ、告知なしとしてビルドを続ける。ほかの失敗ではビルドを止める
+
+### 項目を足すとき
+
+- 開催回に項目を足したら、`microcms/api-schema-events.json`、`src/lib/types.ts` の interface、`src/lib/event-schema.ts` の zod スキーマ、`src/lib/microcms.ts` の `EVENT_FIELDS` の 4 か所を合わせる。API を足したら `scripts/check-schema.mjs` の対応表にも足す。`npm run check:schema` とテストが食い違いを止める
+- `src/lib/types.ts` の interface は 1 行 1 フィールドで書く（照合のスクリプトがこの形を読む）
 
 ## 設計上の決定（再提案しない）
 
-- **静的な書き出しにする**: 予約のない告知サイトで、ページの数も少ない。入稿は Webhook で再ビルドして反映する。SSR は、下書きのプレビューを足すときに検討する
+- **静的な書き出しにする**: 予約のない告知サイトで、ページの数も少ない。入稿は Webhook で再ビルドして反映する。下書きのプレビューと Webhook の受け口だけを Cloudflare Pages Functions で返し、Astro の adapter は入れない
+- **Webhook は受け口で署名を確かめ、公開中の内容が変わるときだけ再ビルドする**: 下書きの保存だけの通知でビルドを使い切らないため。通知は再送されないので、取りこぼしは毎朝の再ビルドで補う
+- **本文は HTML で受け取り、許可リストで消毒する**: `richEditorFormat=object` は現行のリッチエディタに使えないため
+- **会場は参照に移すが、テキストの `venue` も残す**: 参照の無い回を書き換えずに表示できるようにするため
 - **入稿の ID を回数から決める**: `vol05` のように決めると URL が読みやすく、入稿のスクリプトを何度動かしても二重にならない
 - **申込みフォームは既存の GAS を iframe で埋め込む**: 申込みのデータを microCMS に入れない。個人情報を CMS に置かないため
