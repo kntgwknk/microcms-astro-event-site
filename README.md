@@ -37,13 +37,13 @@ APIスキーマを決めた理由と運用がどう変わったかは[導入ガ�
 | 画面プレビューと `draftKey` | 管理画面のプレビューボタンから、公開前の詳細ページを見る。 |
 | Webhook（カスタム通知）と署名 | 公開中の内容が変わったときだけCloudflare Pagesを再ビルドする。 |
 | 画像API | `w`・`fm` で幅と形式を指定したsrcset、`fit=crop` で縦横比をそろえたカード、ぼかした小さな画像の下敷き、1200×630に切り抜いたOGP画像 |
-| MCPサーバー | AIのエージェントから下書きを入れる手順（`docs/mcp.md`） |
+| MCPサーバー | AIのエージェントから下書きを入れる手順と設定の例（`docs/mcp.md`）。実際の入稿はまだ試していない。 |
 | APIキーの権限 | サイトのビルドはGETだけのキー、入稿と状態の更新は書き込みのキーと分けている。 |
 
 ### 使わなかったもの
 
 - 無料プラン（Hobby）ではファイルのフィールドを作れなかったため、ふりかえり資料はURLをテキストのフィールドで管理することとしています。
-- `richEditorFormat=object` は旧リッチエディタだけのパラメータで現行のリッチエディタには使えませんでした。本文はHTMLで受け取り、ビルド時に許可したタグと属性以外を取り除いています。
+- `richEditorFormat=object` は、一覧取得APIの文書によると旧リッチエディタだけのパラメータで、現行のリッチエディタには使えません。実際に付けて試してはいません。本文はHTMLで受け取り、ビルド時に許可したタグと属性以外を取り除いています。
 - 画像APIの `auto=format` はmicroCMSの文書で非対応とされているので、形式は `fm=webp` で指定しています。
 - 画像APIの文字を重ねる指定（`txt64` など）は使っていません。OGP画像に回数とタイトルを日本語で重ねられることと、文字の後ろに半透明の箱を敷けることは確かめました。ただ、書体は指定できず、`txt-font` にLINE Seed JPを指定しても既定の書体で描かれます。サイトの書体とそろわないため、OGP画像は写真を切り抜くだけにしています。
 
@@ -64,11 +64,11 @@ APIスキーマを決めた理由と運用がどう変わったかは[導入ガ�
 
 | 名前 | 置き場所 | 使うところ |
 | --- | --- | --- |
-| `MICROCMS_SERVICE_DOMAIN` | Cloudflare Pages・GitHubのsecrets・手元 | すべて |
+| `MICROCMS_SERVICE_DOMAIN` | Cloudflare Pages・GitHubのsecrets・Apps Scriptのスクリプトのプロパティ・手元 | すべて |
 | `MICROCMS_API_KEY` | Cloudflare Pages・手元 | サイトのビルドと下書きのプレビュー。GETだけのキー。 |
 | `MICROCMS_WEBHOOK_SECRET` | Cloudflare Pages（Secret） | Webhookの署名の確認。microCMSのWebhookの設定と同じ値。 |
 | `CLOUDFLARE_DEPLOY_HOOK_URL` | Cloudflare Pages（Secret）・GitHubのsecrets | 再ビルドの呼び出し |
-| `MICROCMS_WRITE_API_KEY` | GitHubのsecrets・手元 | 入稿（PUT）と開催後の状態の更新（GETとPATCH） |
+| `MICROCMS_WRITE_API_KEY` | GitHubのsecrets・Apps Scriptのスクリプトのプロパティ・手元 | 入稿（PUT）と開催後の状態の更新（GETとPATCH） |
 
 ## 管理画面の設定
 
@@ -94,8 +94,8 @@ Webhookは次の順に設定します。
 | --- | --- | --- |
 | 管理画面 | 入稿の担当者 | 下書きで保存し、画面プレビューで確かめてから公開する。 |
 | `npm run seed` | 開発者 | `seed/events.json` の開催回をまとめて入れる。`npm run seed:dry` で送る内容だけを表示する。 |
-| スプレッドシート | CMSの画面に慣れていない人 | `gas/README.md` |
-| AIのエージェント | 開発者 | `docs/mcp.md`。下書きまでにとどめ、公開は人が行う。 |
+| スプレッドシート | CMSの画面に慣れていない人 | `gas/README.md`。単体テストは通っているが、実際のスプレッドシートではまだ動かしていない。 |
+| AIのエージェント | 開発者 | `docs/mcp.md`。下書きまでにとどめ、公開は人が行う。実際の入稿はまだ試していない。 |
 
 開催日時を過ぎた回は毎朝の再ビルドの前に `scripts/mark-done.mjs` が「開催済み」に変えます。手元では `npm run mark-done:dry` で対象の回だけを表示できます。
 
