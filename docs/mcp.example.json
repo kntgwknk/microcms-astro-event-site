@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "microcms": {
+      "url": "https://mcp.microcms.io/mcp/${MICROCMS_SERVICE_ID}",
+      "headers": {
+        "Authorization": "Bearer ${MICROCMS_DRAFT_API_KEY}"
+      }
+    }
+  }
+}
