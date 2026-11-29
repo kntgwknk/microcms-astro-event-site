@@ -12,6 +12,32 @@ export interface MicroCMSImage {
   alt?: string;
 }
 
+/** API「venues」の 1 件。イベントの会場の参照が返す */
+export interface Venue {
+  id: string;
+  name: string;
+  address?: string;
+  /** 地図の URL。リンクにするのは http・https だけ */
+  mapUrl?: string;
+}
+
+/** カスタムフィールド timetableRow。タイムテーブルの 1 行 */
+export interface TimetableRow {
+  /** 繰り返しの中で、どのカスタムフィールドの行かを示す。microCMS が付ける */
+  fieldId?: string;
+  /** 時刻の表示（「13:30」など。書式は入稿者に任せる） */
+  time: string;
+  label: string;
+}
+
+/** API「site」（オブジェクト形式）。一覧の上に出す告知 */
+export interface SiteSettings {
+  /** 一覧の上に出す告知。空なら何も出さない */
+  notice?: string;
+  /** 告知のリンク先。リンクにするのは http・https だけ */
+  noticeLink?: string;
+}
+
 export interface EventContent {
   id: string;
   /** 開催の回数。0 はプレイベント */
@@ -19,7 +45,14 @@ export interface EventContent {
   title: string;
   /** 開催日時（ISO 8601・UTC で返る） */
   heldAt: string;
+  /** 会場名のテキスト。会場の参照が無い回の表示に使う */
   venue?: string;
+  /** 会場の参照。depth=1 で中身が展開されて返る */
+  venueRef?: Venue;
+  /** オンライン参加があるか */
+  online?: boolean;
+  /** タイムテーブル。繰り返しフィールド */
+  timetable?: TimetableRow[];
   /** 会場の補足（「オンライン参加あり」など） */
   venueNote?: string;
   /** 一覧に出す短い紹介 */

@@ -169,3 +169,37 @@ export function ogImageUrl(image: MicroCMSImage | undefined): string | null {
   url.searchParams.set("fm", "jpg");
   return url.toString();
 }
+
+/** リンクにしてよい URL だけを返す。入稿の画面から javascript: などを混ぜられないよう、http と https に限る */
+export function safeHttpUrl(url: string | undefined): string | null {
+  if (!url) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  return parsed.toString();
+}
+
+/** 会場の表示。参照があれば参照の会場名（地図の URL があればリンク付き）、無ければ従来のテキストの会場 */
+export function venueToShow(event: EventContent): { name: string; url: string | null } | null {
+  const ref = event.venueRef;
+  if (ref?.name) return { name: ref.name, url: safeHttpUrl(ref.mapUrl) };
+  if (event.venue) return { name: event.venue, url: null };
+  return null;
+}
+
+/** オンライン参加ありの表示を出すか */
+export const ONLINE_LABEL = "オンライン参加あり";
+
+/**
+ * 会場の補足。オンライン参加ありの表示と同じことを言っているときは、重ねて出さない
+ */
+export function venueNoteToShow(event: EventContent): string | null {
+  const note = event.venueNote;
+  if (!note) return null;
+  if (event.online && note.includes("オンライン")) return null;
+  return note;
+}

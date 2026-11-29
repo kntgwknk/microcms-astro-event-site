@@ -1,0 +1,7 @@
+{
+  "apiFields": [
+    { "fieldId": "notice", "name": "一覧の上の告知", "kind": "textArea", "required": false },
+    { "fieldId": "noticeLink", "name": "告知のリンク先", "kind": "text", "required": false, "description": "http または https の URL だけがリンクになる" }
+  ],
+  "customFields": []
+}

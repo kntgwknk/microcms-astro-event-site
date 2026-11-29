@@ -1,0 +1,8 @@
+{
+  "apiFields": [
+    { "fieldId": "name", "name": "会場名", "kind": "text", "required": true },
+    { "fieldId": "address", "name": "住所", "kind": "text", "required": false },
+    { "fieldId": "mapUrl", "name": "地図の URL", "kind": "text", "required": false, "description": "http または https の URL だけがリンクになる" }
+  ],
+  "customFields": []
+}

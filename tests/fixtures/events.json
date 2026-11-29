@@ -5,7 +5,18 @@
       "vol": 6,
       "title": "テスト用の受付中の回",
       "heldAt": "2099-01-10T01:00:00.000Z",
-      "venue": "オンライン",
+      "venue": "旧テキストの会場",
+      "venueRef": {
+        "id": "venue-test",
+        "name": "テスト会場",
+        "address": "テスト市テスト町 1-2-3",
+        "mapUrl": "https://example.com/map"
+      },
+      "online": true,
+      "timetable": [
+        { "fieldId": "timetableRow", "time": "13:30", "label": "開場" },
+        { "fieldId": "timetableRow", "time": "14:00", "label": "雑談の時間" }
+      ],
       "summary": "申込みフォームを埋め込む受付中の回です。",
       "body": "<p>受付中の回の本文です。</p>",
       "status": ["受付中"],

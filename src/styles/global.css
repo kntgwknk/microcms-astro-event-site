@@ -632,3 +632,36 @@ iframe:focus-visible {
     animation: none;
   }
 }
+
+.notice {
+  margin: 0 0 var(--section-gap);
+  padding: 14px var(--pad);
+  border: var(--border-card) solid var(--c-ink);
+  background: var(--c-panel);
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.timetable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.timetable th,
+.timetable td {
+  padding: 8px 10px;
+  border-bottom: var(--border-card) solid var(--c-flyer-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.timetable th {
+  width: 6em;
+  white-space: nowrap;
+  font-weight: 800;
+}

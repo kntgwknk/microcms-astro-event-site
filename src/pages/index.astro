@@ -2,11 +2,15 @@
 import { getCollection } from "astro:content";
 import EventCard from "../components/EventCard.astro";
 import Base from "../layouts/Base.astro";
-import { splitEvents } from "../lib/event";
+import { safeHttpUrl, splitEvents } from "../lib/event";
+import { fetchSite } from "../lib/microcms";
 
 // 「これから」と「これまで」の境目はビルドした日で決まる。
 // 開催日を過ぎても入稿がなければ再ビルドされないので、日に 1 回のビルドを別に走らせる
 const now = new Date();
+const site = await fetchSite();
+const notice = site.notice?.trim() || null;
+const noticeLink = safeHttpUrl(site.noticeLink);
 const entries = await getCollection("events");
 const { upcoming, past } = splitEvents(
   entries.map((entry) => entry.data),
@@ -18,6 +22,14 @@ const { upcoming, past } = splitEvents(
   title="津軽AI雑談室"
   description="弘前で開いている AI の勉強会・交流会、津軽AI雑談室の開催情報です。"
 >
+  {
+    notice && (
+      <aside class="notice" aria-label="お知らせ">
+        <p>{noticeLink ? <a href={noticeLink}>{notice}</a> : notice}</p>
+      </aside>
+    )
+  }
+
   <section class="section" aria-labelledby="next-heading">
     <h2 class="section-title" id="next-heading">
       <img src="/images/h-next.png" width="750" height="168" alt="次の開催情報" />

@@ -6,6 +6,8 @@
 //   - 必須かどうか（スキーマの required と、型の「?」の有無）
 //   - number・boolean・media・mediaList の種類
 //     richEditorV2 などほかの種類は、型が文字列でも構造でもよいので種類を見ない
+//   - コンテンツ参照（relation）は参照先 API の interface、繰り返し（repeater）はカスタムフィールドの
+//     interface の配列であること。カスタムフィールドの中身も同じ規則で照合する
 //
 // interface の読み取りは、このリポジトリの書き方（1 行 1 フィールド、コメントは行頭の JSDoc か //）を前提にする。
 // 読めない行があれば黙って飛ばさず失敗させる。
@@ -15,7 +17,17 @@ import { fileURLToPath } from "node:url";
 // API 名 → 照合する interface 名。API を足したらここに 1 行足す
 export const API_TO_INTERFACE = {
   events: "EventContent",
+  venues: "Venue",
+  site: "SiteSettings",
 };
+
+// カスタムフィールドの ID → 照合する interface 名。カスタムフィールドを足したらここに 1 行足す
+export const CUSTOM_FIELD_TO_INTERFACE = {
+  timetableRow: "TimetableRow",
+};
+
+// 繰り返しの中の行に microCMS が付けるフィールド。スキーマには現れず、型にだけあってよい
+export const CUSTOM_FIELD_SYSTEM_FIELDS = ["fieldId"];
 
 // microCMS が自動で付けるフィールド。スキーマには現れず、型にだけあってよい
 export const SYSTEM_FIELDS = ["id", "createdAt", "updatedAt", "publishedAt", "revisedAt"];
@@ -95,7 +107,7 @@ export function parseInterface(source, interfaceName) {
  * スキーマ 1 つと、読み取った interface を照合し、食い違いのメッセージの配列を返す。
  * 空の配列なら一致している。
  */
-export function compareSchema(schema, typeFields, label = "") {
+export function compareSchema(schema, typeFields, label = "", systemFields = SYSTEM_FIELDS) {
   const prefix = label ? `${label}: ` : "";
   const problems = [];
   const apiFields = schema.apiFields ?? [];
@@ -130,9 +142,79 @@ export function compareSchema(schema, typeFields, label = "") {
   }
 
   for (const name of Object.keys(typeFields)) {
-    if (!schemaIds.has(name) && !SYSTEM_FIELDS.includes(name)) {
+    if (!schemaIds.has(name) && !systemFields.includes(name)) {
       problems.push(`${prefix}型にあるフィールド ${name} がスキーマにありません`);
     }
+  }
+  return problems;
+}
+
+/**
+ * 参照と繰り返しの照合。
+ *   - relation: 参照先の API が対応表にあり、型が参照先の interface であること
+ *   - repeater: 使うカスタムフィールドが customFields にあり、型がそのカスタムフィールドの interface の配列であること
+ */
+export function compareReferences(schema, typeFields, label = "") {
+  const prefix = label ? `${label}: ` : "";
+  const problems = [];
+  const customIds = new Set((schema.customFields ?? []).map((c) => c.fieldId));
+  for (const field of schema.apiFields ?? []) {
+    const typed = typeFields[field.fieldId];
+    if (!typed) continue;
+    if (field.kind === "relation") {
+      const target = API_TO_INTERFACE[field.referencedApiEndpoint];
+      if (!target) {
+        problems.push(`${prefix}${field.fieldId} の参照先 API「${field.referencedApiEndpoint}」が対応表にありません`);
+      } else if (typed.type !== target) {
+        problems.push(
+          `${prefix}${field.fieldId} は ${field.referencedApiEndpoint} への参照ですが、型は ${typed.type} です（${target} のはず）`,
+        );
+      }
+    }
+    if (field.kind === "repeater") {
+      const ids = field.customFieldIds ?? [];
+      for (const id of ids) {
+        if (!customIds.has(id)) {
+          problems.push(`${prefix}${field.fieldId} が使うカスタムフィールド ${id} が customFields にありません`);
+        }
+      }
+      if (ids.length !== 1) {
+        problems.push(
+          `${prefix}${field.fieldId} は繰り返しですが、使うカスタムフィールドが 1 つではないので型を照合できません`,
+        );
+      } else if (CUSTOM_FIELD_TO_INTERFACE[ids[0]]) {
+        const expected = `${CUSTOM_FIELD_TO_INTERFACE[ids[0]]}[]`;
+        if (typed.type !== expected) {
+          problems.push(
+            `${prefix}${field.fieldId} は ${ids[0]} の繰り返しですが、型は ${typed.type} です（${expected} のはず）`,
+          );
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/** カスタムフィールドの定義を、対応する interface と照合する */
+export function compareCustomFields(schema, typesSource, label = "") {
+  const prefix = label ? `${label}: ` : "";
+  const problems = [];
+  for (const custom of schema.customFields ?? []) {
+    const interfaceName = CUSTOM_FIELD_TO_INTERFACE[custom.fieldId];
+    if (!interfaceName) {
+      problems.push(
+        `${prefix}カスタムフィールド ${custom.fieldId} に対応する interface が scripts/check-schema.mjs の対応表にありません`,
+      );
+      continue;
+    }
+    problems.push(
+      ...compareSchema(
+        { apiFields: custom.fields },
+        parseInterface(typesSource, interfaceName),
+        `${prefix}${custom.fieldId}`,
+        CUSTOM_FIELD_SYSTEM_FIELDS,
+      ),
+    );
   }
   return problems;
 }
@@ -160,7 +242,10 @@ export function checkRepository(root) {
       continue;
     }
     const schema = JSON.parse(readFileSync(new URL(fileName, schemaDir), "utf-8"));
-    problems.push(...compareSchema(schema, parseInterface(typesSource, interfaceName), api));
+    const typeFields = parseInterface(typesSource, interfaceName);
+    problems.push(...compareSchema(schema, typeFields, api));
+    problems.push(...compareReferences(schema, typeFields, api));
+    problems.push(...compareCustomFields(schema, typesSource, api));
   }
 
   for (const api of Object.keys(API_TO_INTERFACE)) {

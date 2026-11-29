@@ -6,9 +6,12 @@ import {
   formatHeldAt,
   imageSrcset,
   imageUrl,
+  ONLINE_LABEL,
   ogImageUrl,
   placeholderStyle,
   statusOf,
+  venueNoteToShow,
+  venueToShow,
   volLabel,
 } from "../../lib/event";
 import { prepareBody } from "../../lib/body";
@@ -28,6 +31,10 @@ const now = new Date();
 const status = statusOf(event, now);
 const formUrl = entryFormToShow(event, now);
 const hasMedia = Boolean(event.mainImage || event.flyer);
+const venue = venueToShow(event);
+const online = event.online === true;
+const venueNote = venueNoteToShow(event);
+const timetable = event.timetable ?? [];
 const body = event.body ? prepareBody(event.body) : null;
 ---
 
@@ -50,10 +57,11 @@ const body = event.body ? prepareBody(event.body) : null;
         </p>
         <h2 class="event-name" id="event-name">{event.title}</h2>
         {
-          (event.venue || event.venueNote) && (
+          (venue || online || venueNote) && (
             <p class="event-venue">
-              {event.venue}
-              {event.venueNote && <span class="note">※{event.venueNote}</span>}
+              {venue && (venue.url ? <a href={venue.url}>{venue.name}</a> : venue.name)}
+              {online && <span class="note">※{ONLINE_LABEL}</span>}
+              {venueNote && <span class="note">※{venueNote}</span>}
             </p>
           )
         }
@@ -115,6 +123,26 @@ const body = event.body ? prepareBody(event.body) : null;
           <div class="event-detail__body" set:html={body.html} />
         ) : (
           <p class="event-detail__body">{event.summary}</p>
+        )
+      }
+
+      {
+        timetable.length > 0 && (
+          <section aria-labelledby="timetable-heading">
+            <h3 class="box-title" id="timetable-heading">
+              タイムテーブル
+            </h3>
+            <table class="timetable">
+              <tbody>
+                {timetable.map((row) => (
+                  <tr>
+                    <th scope="row">{row.time}</th>
+                    <td>{row.label}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
         )
       }
 
