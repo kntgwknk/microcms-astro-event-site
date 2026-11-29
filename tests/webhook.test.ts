@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { handleWebhook, needsRebuild, verifySignature } from "../src/lib/webhook";
+import { explainRebuild, handleWebhook, needsRebuild, verifySignature } from "../src/lib/webhook";
 
 const SECRET = "test-secret";
 const HOOK = "https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/example";
@@ -89,6 +89,27 @@ describe("needsRebuild", () => {
     const before = published(value);
     const after = published({ nested: { y: [1, 2], x: 1 }, title: "a", id: "vol07" }, ["DRAFT"]);
     expect(needsRebuild(payload(before, after))).toBe(false);
+  });
+
+  it("下書きの保存で updatedAt だけが進んでも再ビルドしない（実際の通知の形）", () => {
+    const before = published({ id: "vol07", title: "a", updatedAt: "2026-11-29T10:00:00.000Z" });
+    const after = published(
+      { id: "vol07", title: "a", updatedAt: "2026-11-29T12:11:40.000Z" },
+      ["DRAFT"],
+    );
+    const decision = explainRebuild(payload(before, after));
+    expect(decision.rebuild).toBe(false);
+    expect(decision.reason).toBe("unchanged");
+    expect(decision.changedKeys).toEqual(["updatedAt"]);
+  });
+
+  it("公開版の中身が変われば、updatedAt を無視しても再ビルドする", () => {
+    const before = published({ title: "a", revisedAt: "t1", updatedAt: "t1" });
+    const after = published({ title: "a", revisedAt: "t2", updatedAt: "t2" });
+    const decision = explainRebuild(payload(before, after));
+    expect(decision.rebuild).toBe(true);
+    expect(decision.reason).toBe("publish-value-changed");
+    expect(decision.changedKeys).toEqual(["revisedAt", "updatedAt"]);
   });
 
   it("公開を終了したときは再ビルドする", () => {

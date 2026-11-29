@@ -96,6 +96,20 @@ export interface RebuildDecision {
   changedKeys: string[];
 }
 
+/**
+ * 公開版の比較で無視する項目。updatedAt は、公開中の回に下書きを保存しただけでも進むので、
+ * これで比べると下書きの保存でも再ビルドしてしまう。公開版の中身が変われば、ほかの項目
+ * （revisedAt や各フィールド）が必ず変わる
+ */
+const IGNORED_PUBLISH_KEYS = new Set(["updatedAt"]);
+
+function withoutIgnoredKeys(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).filter(([k]) => !IGNORED_PUBLISH_KEYS.has(k)),
+  );
+}
+
 function changedTopLevelKeys(before: unknown, after: unknown): string[] {
   const asRecord = (v: unknown) =>
     v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -121,7 +135,7 @@ export function explainRebuild(payload: unknown): RebuildDecision {
   if (isPublished(before) !== isPublished(after)) {
     return { rebuild: true, reason: "publish-state-changed", oldStatus, newStatus, changedKeys };
   }
-  if (canonical(beforeValue) !== canonical(afterValue)) {
+  if (canonical(withoutIgnoredKeys(beforeValue)) !== canonical(withoutIgnoredKeys(afterValue))) {
     return { rebuild: true, reason: "publish-value-changed", oldStatus, newStatus, changedKeys };
   }
   return { rebuild: false, reason: "unchanged", oldStatus, newStatus, changedKeys };
