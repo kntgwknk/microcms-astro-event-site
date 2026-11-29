@@ -61,6 +61,17 @@ describe("eventsLoader", () => {
     expect([...entries.keys()].sort()).toEqual(fixture.contents.map((e) => e.id).sort());
   });
 
+  it("値の無い参照・繰り返しが null で返っても読み込む", async () => {
+    const { entries, context } = fakeContext();
+    const withNulls = { ...fixture.contents[0], venueRef: null, timetable: null };
+    const loader = eventsLoader(async () => [withNulls as unknown as EventContent]);
+    await loader.load(context as never);
+    const saved = entries.get(withNulls.id)?.data as Record<string, unknown>;
+    expect(saved).toBeDefined();
+    expect("venueRef" in saved).toBe(false);
+    expect("timetable" in saved).toBe(false);
+  });
+
   it("取得に失敗したら例外のまま伝える", async () => {
     const { context } = fakeContext();
     const loader = eventsLoader(async () => {

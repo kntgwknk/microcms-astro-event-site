@@ -83,11 +83,10 @@ export function fetchEvents(): Promise<EventContent[]> {
   });
 }
 
-/** microCMS の SDK が投げた「404 で返った」エラーか。SDK は cause に status を入れる */
+/** microCMS の SDK が投げた「404 で返った」エラーか。SDK はエラーそのものに status を付ける */
 export function isNotFoundError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
-  const cause = error.cause as { status?: number } | undefined;
-  return cause?.status === 404;
+  return (error as Error & { status?: unknown }).status === 404;
 }
 
 /**
