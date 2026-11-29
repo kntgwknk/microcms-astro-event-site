@@ -1,5 +1,14 @@
 ---
-import { formatHeldAt, imageSrcset, imageUrl, statusOf, volLabel } from "../lib/event";
+import {
+  CARD_RATIO,
+  formatHeldAt,
+  heightFor,
+  imageCropSrcset,
+  imageCropUrl,
+  placeholderStyle,
+  statusOf,
+  volLabel,
+} from "../lib/event";
 import type { EventContent } from "../lib/types";
 
 interface Props {
@@ -37,11 +46,12 @@ const nameId = `${event.id}-name`;
       event.mainImage && (
         <div class="event-photo">
           <img
-            src={imageUrl(event.mainImage, 640)}
-            srcset={imageSrcset(event.mainImage, [320, 640, 960])}
+            src={imageCropUrl(event.mainImage, 640, CARD_RATIO)}
+            srcset={imageCropSrcset(event.mainImage, [320, 640, 960], CARD_RATIO)}
             sizes="(max-width: 767px) 100vw, 560px"
-            width={event.mainImage.width}
-            height={event.mainImage.height}
+            width={640}
+            height={heightFor(640, CARD_RATIO)}
+            style={placeholderStyle(event.mainImage)}
             alt={event.mainImage.alt ?? ""}
             loading="lazy"
             decoding="async"
