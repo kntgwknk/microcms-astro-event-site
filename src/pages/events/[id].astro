@@ -11,6 +11,7 @@ import {
   statusOf,
   volLabel,
 } from "../../lib/event";
+import { prepareBody } from "../../lib/body";
 import type { EventContent } from "../../lib/types";
 
 export async function getStaticPaths() {
@@ -27,6 +28,7 @@ const now = new Date();
 const status = statusOf(event, now);
 const formUrl = entryFormToShow(event, now);
 const hasMedia = Boolean(event.mainImage || event.flyer);
+const body = event.body ? prepareBody(event.body) : null;
 ---
 
 <Base
@@ -90,10 +92,27 @@ const hasMedia = Boolean(event.mainImage || event.flyer);
         )
       }
 
-      {/* 本文は入稿者だけが書けるリッチエディタの HTML なので、そのまま描く */}
       {
-        event.body ? (
-          <div class="event-detail__body" set:html={event.body} />
+        body && body.toc.length > 0 && (
+          <nav class="event-toc" aria-labelledby="toc-heading">
+            <h3 class="box-title" id="toc-heading">
+              目次
+            </h3>
+            <ol>
+              {body.toc.map((item) => (
+                <li class={`event-toc__item event-toc__item--h${item.level}`}>
+                  <a href={`#${item.id}`}>{item.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+
+      {/* 本文のリッチエディタの HTML は、許可したタグと属性だけを残す消毒を通したものだけを差し込む */}
+      {
+        body ? (
+          <div class="event-detail__body" set:html={body.html} />
         ) : (
           <p class="event-detail__body">{event.summary}</p>
         )

@@ -318,6 +318,17 @@ iframe:focus-visible {
   margin-top: 0;
 }
 
+.event-toc ol {
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 14px;
+}
+
+.event-toc__item--h3 {
+  margin-left: 1em;
+  list-style-type: circle;
+}
+
 .event-media {
   display: grid;
   gap: 16px;
