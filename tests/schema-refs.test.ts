@@ -94,7 +94,8 @@ describe("会場の補足", () => {
 });
 
 describe("fetchSite", () => {
-  const notFound = new Error("fetch API response status: 404", { cause: { status: 404 } });
+  // SDK と同じく、status をエラーそのものに付ける
+  const notFound = Object.assign(new Error("fetch API response status: 404"), { status: 404 });
 
   it("404 は告知なしとして空のオブジェクトを返す", async () => {
     const client = { getObject: async () => Promise.reject(notFound) };
@@ -102,7 +103,7 @@ describe("fetchSite", () => {
   });
 
   it("404 以外の失敗は黙らず投げる", async () => {
-    const failure = new Error("fetch API response status: 500", { cause: { status: 500 } });
+    const failure = Object.assign(new Error("fetch API response status: 500"), { status: 500 });
     const client = { getObject: async () => Promise.reject(failure) };
     await expect(fetchSite(client as never)).rejects.toBe(failure);
   });
@@ -129,6 +130,7 @@ describe("fetchSite", () => {
   it("404 を見分ける", () => {
     expect(isNotFoundError(notFound)).toBe(true);
     expect(isNotFoundError(new Error("x"))).toBe(false);
+    expect(isNotFoundError(new Error("x", { cause: { status: 404 } }))).toBe(false);
     expect(isNotFoundError("404")).toBe(false);
   });
 
