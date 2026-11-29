@@ -6,6 +6,8 @@
 
 公開しているサイト：<https://microcms-astro-event-site.pages.dev/>
 
+APIスキーマを決めた理由と運用の変わり方は[導入ガイド](docs/guide.md)に、作るなかでつまずいたことと調べ方は[つまずきの記録](docs/troubleshooting.md)に書いています。
+
 ## 構成
 
 | 場所 | 役割 |
