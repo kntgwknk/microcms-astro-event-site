@@ -2,9 +2,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createClient } from "microcms-js-sdk";
-import type { EventContent } from "./types";
+import { siteSchema } from "./event-schema";
+import type { EventContent, SiteSettings } from "./types";
 
 const ENDPOINT = "events";
+const SITE_ENDPOINT = "site";
 
 /**
  * サイトが使う項目だけを取得する。API 側で絞るので、使わない項目の分だけ転送量が減る。
@@ -16,6 +18,9 @@ export const EVENT_FIELDS = [
   "title",
   "heldAt",
   "venue",
+  "venueRef",
+  "online",
+  "timetable",
   "venueNote",
   "summary",
   "body",
@@ -32,6 +37,7 @@ export const EVENT_FIELDS = [
 // ビルドではこのファイルが dist の下へまとめ直されるので、import.meta.url からの相対では引けない。
 // npm script はリポジトリの直下で動くため、そこから引く
 const FIXTURE_PATH = join(process.cwd(), "tests", "fixtures", "events.json");
+const SITE_FIXTURE_PATH = join(process.cwd(), "tests", "fixtures", "site.json");
 
 /**
  * 環境変数を読む。dotenvx や Cloudflare Pages が渡す値は process.env に、
@@ -72,6 +78,41 @@ export function fetchEvents(): Promise<EventContent[]> {
     apiKey: requireEnv("MICROCMS_API_KEY"),
   }).getAllContents<EventContent>({
     endpoint: ENDPOINT,
-    queries: { orders: "-heldAt", fields: EVENT_FIELDS.join(",") },
+    // 会場の参照は 1 階層だけ展開する（depth の既定値と同じ。意図を残すため明示する）
+    queries: { orders: "-heldAt", fields: EVENT_FIELDS.join(","), depth: 1 },
   });
+}
+
+/** microCMS の SDK が投げた「404 で返った」エラーか。SDK は cause に status を入れる */
+export function isNotFoundError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const cause = error.cause as { status?: number } | undefined;
+  return cause?.status === 404;
+}
+
+/**
+ * サイト設定（オブジェクト形式の API「site」）を読み、告知が無ければ空のオブジェクトを返す。
+ * 管理画面でコンテンツをまだ作っていないと API は 404 を返すので、それは「告知なし」として扱う。
+ * それ以外の失敗（認証・通信・サーバーのエラー）は黙らず、ビルドを止める。
+ * 1 件しか無い設定なので Content Layer のコレクションにはせず、ページが直接呼ぶ
+ */
+export async function fetchSite(
+  client: Pick<ReturnType<typeof createClient>, "getObject"> | null = null,
+): Promise<SiteSettings> {
+  if (!client && useFixture()) {
+    const raw = await readFile(SITE_FIXTURE_PATH, "utf-8");
+    return siteSchema.parse(JSON.parse(raw));
+  }
+  const cms =
+    client ??
+    createClient({
+      serviceDomain: requireEnv("MICROCMS_SERVICE_DOMAIN"),
+      apiKey: requireEnv("MICROCMS_API_KEY"),
+    });
+  try {
+    return siteSchema.parse(await cms.getObject<SiteSettings>({ endpoint: SITE_ENDPOINT }));
+  } catch (error) {
+    if (isNotFoundError(error)) return {};
+    throw error;
+  }
 }

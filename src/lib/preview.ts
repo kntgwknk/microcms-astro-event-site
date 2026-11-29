@@ -4,7 +4,11 @@ import {
   entryFormToShow,
   formatHeldAt,
   imageUrl,
+  ONLINE_LABEL,
+  safeHttpUrl,
   statusOf,
+  venueNoteToShow,
+  venueToShow,
   volLabel,
 } from "./event";
 import type { EventContent } from "./types";
@@ -68,6 +72,8 @@ main{max-width:720px;margin:0 auto;padding:24px 16px}
 .meta{color:#555;margin:0 0 4px}
 h1{font-size:1.5rem;margin:8px 0 16px}
 img{max-width:100%;height:auto}
+.timetable{border-collapse:collapse}
+.timetable th,.timetable td{padding:4px 12px 4px 0;text-align:left;vertical-align:top}
 iframe{width:100%;min-height:640px;border:0}
 `;
 
@@ -88,10 +94,29 @@ export function renderPreviewHtml(event: EventContent, now: Date): string {
     }
   }
 
-  const venue = [event.venue, event.venueNote && `※${event.venueNote}`]
-    .filter((v): v is string => Boolean(v))
-    .map(escapeHtml)
+  // 会場名・地図の URL・補足は、本文以外の文字列と同じくすべてエスケープする
+  const venueInfo = venueToShow(event);
+  const mapUrl = venueInfo?.url ? safeHttpUrl(venueInfo.url) : null;
+  const venueName = venueInfo
+    ? mapUrl
+      ? `<a href="${escapeHtml(mapUrl)}">${escapeHtml(venueInfo.name)}</a>`
+      : escapeHtml(venueInfo.name)
+    : "";
+  const venueNote = venueNoteToShow(event);
+  const venue = [
+    venueName,
+    event.online ? escapeHtml(`※${ONLINE_LABEL}`) : "",
+    venueNote ? escapeHtml(`※${venueNote}`) : "",
+  ]
+    .filter(Boolean)
     .join(" ");
+
+  const timetable =
+    event.timetable && event.timetable.length > 0
+      ? `<h2>タイムテーブル</h2><table class="timetable">${event.timetable
+          .map((row) => `<tr><th scope="row">${escapeHtml(row.time)}</th><td>${escapeHtml(row.label)}</td></tr>`)
+          .join("")}</table>`
+      : "";
 
   const body = event.body ? event.body : `<p>${escapeHtml(event.summary)}</p>`;
 
@@ -121,6 +146,7 @@ export function renderPreviewHtml(event: EventContent, now: Date): string {
 ${venue ? `<p class="meta">${venue}</p>` : ""}
 ${photo}
 <div class="body">${body}</div>
+${timetable}
 ${form}
 </main>
 </body>

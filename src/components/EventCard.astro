@@ -5,8 +5,11 @@ import {
   heightFor,
   imageCropSrcset,
   imageCropUrl,
+  ONLINE_LABEL,
   placeholderStyle,
   statusOf,
+  venueNoteToShow,
+  venueToShow,
   volLabel,
 } from "../lib/event";
 import type { EventContent } from "../lib/types";
@@ -18,6 +21,9 @@ interface Props {
 
 const { event, now } = Astro.props;
 const status = statusOf(event, now);
+const venue = venueToShow(event);
+const online = event.online === true;
+const venueNote = venueNoteToShow(event);
 const nameId = `${event.id}-name`;
 ---
 
@@ -33,10 +39,11 @@ const nameId = `${event.id}-name`;
         <a href={`/events/${event.id}/`}>{event.title}</a>
       </h3>
       {
-        (event.venue || event.venueNote) && (
+        (venue || online || venueNote) && (
           <p class="event-venue">
-            {event.venue}
-            {event.venueNote && <span class="note">※{event.venueNote}</span>}
+            {venue?.name}
+            {online && <span class="note">※{ONLINE_LABEL}</span>}
+            {venueNote && <span class="note">※{venueNote}</span>}
           </p>
         )
       }
