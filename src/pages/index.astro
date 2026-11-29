@@ -1,13 +1,17 @@
 ---
+import { getCollection } from "astro:content";
 import EventCard from "../components/EventCard.astro";
 import Base from "../layouts/Base.astro";
 import { splitEvents } from "../lib/event";
-import { getAllEvents } from "../lib/microcms";
 
 // 「これから」と「これまで」の境目はビルドした日で決まる。
 // 開催日を過ぎても入稿がなければ再ビルドされないので、日に 1 回のビルドを別に走らせる
 const now = new Date();
-const { upcoming, past } = splitEvents(await getAllEvents(), now);
+const entries = await getCollection("events");
+const { upcoming, past } = splitEvents(
+  entries.map((entry) => entry.data),
+  now,
+);
 ---
 
 <Base

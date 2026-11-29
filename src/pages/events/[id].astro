@@ -1,4 +1,5 @@
 ---
+import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import {
   entryFormToShow,
@@ -8,12 +9,11 @@ import {
   statusOf,
   volLabel,
 } from "../../lib/event";
-import { getAllEvents } from "../../lib/microcms";
 import type { EventContent } from "../../lib/types";
 
 export async function getStaticPaths() {
-  const events = await getAllEvents();
-  return events.map((event) => ({ params: { id: event.id }, props: { event } }));
+  const entries = await getCollection("events");
+  return entries.map(({ data: event }) => ({ params: { id: event.id }, props: { event } }));
 }
 
 interface Props {
